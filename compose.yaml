@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: 'postgres:16'
+    container_name: csg-postgres
+    restart: unless-stopped
+    environment:
+        POSTGRES_DB: gateway_db
+        POSTGRES_USER: gateway_user
+        POSTGRES_PASSWORD: gateway_password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U gateway_user" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - csg_postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: 'redis:7'
+    container_name: csg-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+
+    volumes:
+      - csg_redis_data:/data
+
+volumes:
+    csg_postgres_data:
+    csg_redis_data:
